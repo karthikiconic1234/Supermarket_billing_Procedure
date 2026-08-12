@@ -1,0 +1,370 @@
+drop database mysuper;
+create database mysuper;
+use mysuper;
+create table employee(
+eid varchar(100) primary key,
+ename varchar(100) not null,
+mobile varchar(10) check (
+length(mobile)=10) unique,
+email varchar(100) unique
+);
+
+Delimiter //
+	create function employeid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("E",right(concat('00000',ifnull(max(cast(substr(eid,2) 
+as unsigned)),0)+1),4)) into a from employee;
+        return a;
+    end;
+//
+Delimiter ;
+insert into employee (eid,ename,mobile) values 
+(employeid(),'e1','9852383959');
+select * from employee;
+
+create table customer(
+cid varchar(100) primary key,
+cname varchar(100) not null,
+cmobile varchar(10) check (length(cmobile)=10) unique,
+cemail varchar(100) unique
+);
+
+Delimiter //
+	create function customerid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("C",right(concat('000000',ifnull(max(cast(substr(cid,2) 
+as unsigned)),0)+1),4)) into a from customer;
+        return a;
+    end;
+//
+Delimiter ;
+select customerid();
+insert into customer (cid,cname,cmobile) values 
+(customerid(),'c2','9852382745');
+select * from customer;
+
+
+
+create table supplier(
+sid varchar(100) primary key,
+sname varchar(100) not null,
+smobile varchar(10) 
+check (length(smobile)=10) unique,
+semail varchar(100) unique
+);
+
+Delimiter //
+	create function supplierid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("S",right(concat('000000',ifnull(max(cast(substr(sid,2) 
+as unsigned)),0)+1),4)) into a from supplier;
+        return a;
+    end;
+//
+Delimiter ;
+
+insert into supplier(sid,sname,smobile) values 
+(supplierid(),'s2','9852383342');
+select * from supplier;
+
+
+create table category(
+categoryid varchar(100) primary key,
+catname varchar(100));
+
+
+Delimiter //
+	create function categoryid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("CAT",right(concat('000000',ifnull(max(cast(substr(categoryid,4) 
+as unsigned)),0)+1),4)) into a from category;
+        return a;
+    end;
+//
+Delimiter ;
+insert into category(categoryid,catname) values 
+(categoryid(),'soap');
+INSERT INTO category(categoryid, catname)
+VALUES (categoryid(), 'Shampoo');
+
+INSERT INTO category(categoryid, catname)
+VALUES (categoryid(), 'Biscuits');
+
+INSERT INTO category(categoryid, catname)
+VALUES (categoryid(), 'Beverages');
+
+INSERT INTO category(categoryid, catname)
+VALUES (categoryid(), 'Snacks');
+select * from category;
+
+
+create table product(
+productid varchar(100) primary key,
+productname varchar(100),
+cp int,
+sp int,
+quantity int default 0,
+catid varchar(100),
+foreign key(catid) references category(categoryid) on delete cascade
+);
+
+
+drop function productid;
+Delimiter //
+	create function productid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("P",right(concat('000000',ifnull(max(cast(substr(productid,2) 
+as unsigned)),0)+1),4)) into a from product;
+        return a;
+    end;
+//
+Delimiter ;
+select productid();
+select * from product;
+
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Lux Soap', 35, 45, 50, 'CAT0001');
+
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Dove Soap', 40, 55, 40, 'CAT0001');
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Clinic Plus Shampoo', 80, 100, 30, 'CAT0002');
+
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Head and Shoulders', 120, 150, 25, 'CAT0002');
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Parle-G', 20, 25, 100, 'CAT0003');
+
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Good Day', 30, 40, 80, 'CAT0003');
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Coca Cola', 35, 45, 60, 'CAT0004');
+
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Pepsi', 35, 45, 55, 'CAT0004');
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Lays', 20, 30, 70, 'CAT0005');
+
+INSERT INTO product
+(productid, productname, cp, sp, quantity, catid)
+VALUES
+(productid(), 'Bingo', 20, 30, 65, 'CAT0005');
+select * from product;
+
+
+
+
+
+
+
+use mysuper;
+create table buying(
+bbillno varchar(100) primary key,
+sellid varchar(100),
+foreign key(sellid) references supplier(sid),
+empid varchar(100),
+foreign key(empid) references employee(eid),
+buyingdate datetime,
+bgrandtotal int
+);
+
+Delimiter //
+	create function buyid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("B",right(concat('000000',ifnull(max(cast(substr(bbillno,2) as unsigned)),0)+1),4)) into a from buying;
+        return a;
+    end;
+//
+Delimiter ;
+
+create table buyingproduct(
+bpid varchar(100) primary key,
+prodid varchar(100),
+foreign key(prodid) references product(productid),
+bbillno varchar(100),
+foreign key(bbillno) references buying(bbillno),
+bquantity int,
+bprice int,
+btotal int
+);
+
+Delimiter //
+	create function buyingproductid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("Bp",right(concat('000000',ifnull(max(cast(substr(bpid,3) as unsigned)),0)+1),4)) into a from buyingproduct;
+        return a;
+    end;
+//
+Delimiter ;
+
+
+create table selling(
+sbillno varchar(100) primary key ,
+custid varchar(100),
+foreign key(custid) references customer(cid),
+empid varchar(100),
+foreign key(empid) references employee(eid),
+sellingdate datetime,
+sgrandtotal int
+);
+
+drop function sellingid;
+Delimiter //
+	create function sellingid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("S",right(concat('000000',ifnull(max(cast(substr(sbillno,2) as unsigned)),0)+1),4)) into a from selling;
+        return a;
+    end;
+//
+Delimiter ;
+
+
+create table sellingproduct(
+spid varchar(100) primary key ,
+prodid varchar(100),
+foreign key(prodid) references product(productid),
+sbillno varchar(100),
+foreign key(sbillno) references selling(sbillno),
+squantity int,
+sprice int,
+stotal int
+);
+
+Delimiter //
+	create function sellingproductid()
+    returns varchar(100)
+    deterministic
+    begin
+		declare a varchar(100);
+select concat("Sp",right(concat('000000',ifnull(max(cast(substr(spid,3) as unsigned)),0)+1),4)) into a from sellingproduct;
+        return a;
+    end;
+//
+Delimiter ;
+
+
+-- Procedure Starting
+
+
+Delimiter //
+	create procedure billing(processs varchar(100),billno
+    varchar(100),personid varchar(100),emid varchar(100),
+    pid varchar(100),q int)
+    begin 
+		declare avq int;
+		if processs="purchase" then 
+			begin 
+				 if billno="" then
+					begin 
+						set billno=buyid();
+                        insert into buying
+					(bbillno,sellid,empid,buyingdate,bgrandtotal)
+					values (billno,personid,emid,current_timestamp,0);
+                    end;
+				 end if;
+                 -- product buying
+                 insert into buyingproduct (bpid,prodid,
+                 bbillno,bquantity,bprice,btotal)
+				 values(buyingproductid(),pid,billno,q,
+                 (select cp from product where productid=pid),
+                 (select cp from product where productid=pid)*q);
+                 -- total increasing
+                 update buying set bgrandtotal=bgrandtotal+ 
+                 (select cp from product where productid=pid)*q
+                 where bbillno=billno;
+                 
+                 -- product quantity update
+                 update product set quantity=ifnull(quantity,0)+q where productid
+                 =pid;
+                 
+            end;
+		elseif processs="sales" then 
+			begin 
+				-- if new bill
+				
+                -- no negative stock
+                select quantity into avq from product where productid=pid;
+                if (avq-q)>=0 then 
+					begin 
+						if billno="" then
+						begin
+							set billno=sellingid();
+							insert into selling (sbillno,custid,empid,sellingdate,sgrandtotal) values 
+							(billno,personid,emid,current_timestamp,0);
+						end;
+						end if;
+                    -- product sales                
+						insert into sellingproduct (spid,prodid,sbillno,squantity,sprice,stotal)
+						values(sellingproductid(),pid,billno,q,
+						(select sp from product where productid=pid),
+						(select sp from product where productid=pid)*q);
+                        
+                        update selling set sgrandtotal=sgrandtotal+(select sp from product where productid=pid)*q
+                        where sbillno=billno;
+                        update product set quantity=ifnull(quantity,0)-q where productid
+						=pid;
+                    end;
+				else
+					select "invalid quantity";
+				end if;
+            end;
+		end if;
+    end
+//
+Delimiter ;
+select * from employee;
+select * from customer;
+select * from supplier;
+select * from product;
+select * from buying;
+select * from buyingproduct;
+select * from selling;
+select * from sellingproduct;
+
+call billing('purchase','','S0001','E0001','P0001',10);
+call billing('purchase','B0001','','','P0002',20);
+
+call billing('sales','','C0001','E0001','P0001',25);
+call billing('sales','','C0001','E0001','P0001',45);
